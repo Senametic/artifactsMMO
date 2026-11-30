@@ -1,5 +1,5 @@
-const CHARACTER_NAME = "ethanol";
-const TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImdhbWluZ3dpdGhlaXRoYW5AZ21haWwuY29tIiwicGFzc3dvcmRfY2hhbmdlZCI6bnVsbH0.Ai8mlBeQDZZMifDTmMonGnMI8zgNJm6w8_QYKUed4iY";
+const CHARACTER_NAME = "Name";
+const TOKEN = "Token";
 
 
 const headers = {
