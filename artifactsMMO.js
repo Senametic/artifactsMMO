@@ -1,15 +1,15 @@
-const CHARACTER_NAME = "Name";
-const TOKEN = "Token";
+const CHARACTER_NAME = `Name`;
+const TOKEN = `Token`;
 
 if (!TOKEN) {
-    throw new Error("Set the ARTIFACTS_MMO_TOKEN environment variable before running the bot.");
+    throw new Error(`Set the ARTIFACTS_MMO_TOKEN environment variable before running the bot.`);
 }
 const BANK_MAP_ID = 955;
 
 
 const headers = {
-    Accept: "application/json",
-    "Content-Type": "application/json",
+    Accept: `application/json`,
+    `Content-Type`: `application/json`,
     Authorization: `Bearer ${TOKEN}`,
 };
 const body = JSON.stringify({});
@@ -22,13 +22,13 @@ function sleep(seconds) {
 
 
 async function get_Characters(){
-    const url = 'https://api.artifactsmmo.com/my/characters';
+    const url = `https://api.artifactsmmo.com/my/characters`;
     return getJson(url);
 }
 
 
 async function getJson(url) {
-    const response = await fetch(url, {method: "GET", headers});
+    const response = await fetch(url, {method: `GET`, headers});
     const data = await response.json();
     if (!response.ok) {
         throw new Error(`${response.status}: ${JSON.stringify(data)}`);
@@ -44,17 +44,17 @@ const workshopMapCache = new Map();
 
 
 async function getAllItems() {
-    if (!itemCache.has("items")) {
-        const data = await getJson("https://api.artifactsmmo.com/items?size=10000");
-        itemCache.set("items", data?.data ?? []);
+    if (!itemCache.has(`items`)) {
+        const data = await getJson(`https://api.artifactsmmo.com/items?size=10000`);
+        itemCache.set(`items`, data?.data ?? []);
     }
-    return itemCache.get("items");
+    return itemCache.get(`items`);
 }
 
 
 async function getAllResources() {
     if (!resourcesCache) {
-        const data = await getJson("https://api.artifactsmmo.com/resources?size=10000");
+        const data = await getJson(`https://api.artifactsmmo.com/resources?size=10000`);
         resourcesCache = data?.data ?? [];
     }
     return resourcesCache;
@@ -133,34 +133,34 @@ async function createBatchMaterialPlan(character, recipe, resources, currentPosi
 
 
 const SKILL_NAMES = [
-    "mining",
-    "woodcutting",
-    "fishing",
-    "weaponcrafting",
-    "gearcrafting",
-    "jewelrycrafting",
-    "cooking",
-    "alchemy"
+    `mining`,
+    `woodcutting`,
+    `fishing`,
+    `weaponcrafting`,
+    `gearcrafting`,
+    `jewelrycrafting`,
+    `cooking`,
+    `alchemy`
 ];
 
 
 const EQUIPMENT_SLOTS = [
-    "weapon",
-    "shield",
-    "helmet",
-    "body_armor",
-    "leg_armor",
-    "boots",
-    "ring1",
-    "ring2",
-    "amulet",
-    "artifact1",
-    "artifact2",
-    "artifact3",
-    "utility1",
-    "utility2",
-    "bag",
-    "rune"
+    `weapon`,
+    `shield`,
+    `helmet`,
+    `body_armor`,
+    `leg_armor`,
+    `boots`,
+    `ring1`,
+    `ring2`,
+    `amulet`,
+    `artifact1`,
+    `artifact2`,
+    `artifact3`,
+    `utility1`,
+    `utility2`,
+    `bag`,
+    `rune`
 ];
 
 
@@ -177,9 +177,9 @@ function missingEquipment(character) {
 
 
 function itemFitsSlot(item, slot) {
-    if (slot.startsWith("ring")) return item.type === "ring";
-    if (slot.startsWith("artifact")) return item.type === "artifact";
-    if (slot.startsWith("utility")) return item.type === "utility";
+    if (slot.startsWith(`ring`)) return item.type === `ring`;
+    if (slot.startsWith(`artifact`)) return item.type === `artifact`;
+    if (slot.startsWith(`utility`)) return item.type === `utility`;
     return item.type === slot;
 }
 
@@ -240,7 +240,7 @@ async function findProductionStep(character, recipe, items, resources, currentPo
             const destination = nearestMap(resourceMaps, character, currentPosition);
             if (destination) {
                 return {
-                    action: "gather",
+                    action: `gather`,
                     code: ingredient.code,
                     quantity: missingQuantity,
                     resourceCode: resource.code,
@@ -253,7 +253,7 @@ async function findProductionStep(character, recipe, items, resources, currentPo
     const workshopMaps = await getWorkshopMaps(recipe.craft.skill);
     const workshop = nearestMap(workshopMaps, character, currentPosition);
     return workshop
-        ? { action: "craft", recipeCode: recipe.code, workshopMapId: workshop.map_id }
+        ? { action: `craft`, recipeCode: recipe.code, workshopMapId: workshop.map_id }
         : null;
 }
 
@@ -265,7 +265,7 @@ async function findEquipmentPlan(character, items, resources, currentPosition) {
             itemFitsSlot(item, slot) && inventoryQuantity(character, item.code) > 0
         );
         if (inventoryItem) {
-            return { action: "equip", equipmentCode: inventoryItem.code, equipmentSlot: slot };
+            return { action: `equip`, equipmentCode: inventoryItem.code, equipmentSlot: slot };
         }
 
         const recipes = items
@@ -288,25 +288,25 @@ async function findEquipmentPlan(character, items, resources, currentPosition) {
                 resources,
                 currentPosition
             );
-            if (productionStep?.action === "craft" && productionStep.recipeCode === recipe.code) {
+            if (productionStep?.action === `craft` && productionStep.recipeCode === recipe.code) {
                 return {
-                    action: "craftEquipment",
+                    action: `craftEquipment`,
                     recipeCode: recipe.code,
                     equipmentSlot: slot,
                     workshopMapId: workshop.map_id
                 };
             }
-            if (productionStep?.action === "craft") {
+            if (productionStep?.action === `craft`) {
                 return {
-                    action: "craftMaterial",
+                    action: `craftMaterial`,
                     ...productionStep,
                     equipmentSlot: slot,
                     targetRecipeCode: recipe.code
                 };
             }
-            if (productionStep?.action === "gather") {
+            if (productionStep?.action === `gather`) {
                 return {
-                    action: "gatherEquipmentMaterial",
+                    action: `gatherEquipmentMaterial`,
                     ...productionStep,
                     equipmentSlot: slot,
                     recipeCode: recipe.code
@@ -322,7 +322,7 @@ async function chooseSkillPlan(character) {
     const items = await getAllItems();
     const resources = await getAllResources();
     const recipes = items.filter(item => item.craft?.skill && item.craft?.items?.length);
-    const gatheringSkills = new Set(["mining", "woodcutting", "fishing", "alchemy"]);
+    const gatheringSkills = new Set([`mining`, `woodcutting`, `fishing`, `alchemy`]);
     const candidates = [];
     const currentMap = await getJson(`https://api.artifactsmmo.com/maps/id/${character.map_id}`);
     const currentPosition = currentMap?.data;
@@ -350,7 +350,7 @@ async function chooseSkillPlan(character) {
                 continue;
             }
             return {
-                action: "craft",
+                action: `craft`,
                 craftSkill: recipe.craft.skill,
                 craftLevel: recipe.craft.level,
                 recipeCode: recipe.code,
@@ -412,7 +412,7 @@ async function chooseSkillPlan(character) {
             return {
                 ...candidate,
                 ...materialNeeds[0],
-                action: "gather",
+                action: `gather`,
                 materialNeeds
             };
         }
@@ -427,7 +427,7 @@ async function action(url, body) {
         body = JSON.stringify({});
     }
     try {
-        const response = await fetch(url, {method: "POST", headers: headers, body: body});
+        const response = await fetch(url, {method: `POST`, headers: headers, body: body});
         const data = await response.json();
         if (!response.ok || data?.error) {
             throw new Error(`${response.status}: ${JSON.stringify(data)}`);
@@ -447,7 +447,7 @@ async function action(url, body) {
 
 async function move(x,y) {
     
-    const url = 'https://api.artifactsmmo.com/my/ethanol/action/move';
+    const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/move`;
     const body = JSON.stringify({ x, y });
     await action(url, body);
 }
@@ -502,7 +502,7 @@ async function find_Monster(monsterCode){
 async function find_MonsterInfoOnPlayerTile() {
     const tileContent = await check_PlayerTiles();
     console.log(tileContent);
-    if (tileContent.type === "monster") {
+    if (tileContent.type === `monster`) {
         console.log(JSON.stringify(tileContent.code));
         const monster = await find_Monster(tileContent.code);
         console.log(JSON.stringify(monster));
@@ -511,19 +511,19 @@ async function find_MonsterInfoOnPlayerTile() {
 
 
 async function rest(){
-    const url = 'https://api.artifactsmmo.com/my/ethanol/action/rest';
+    const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/rest`;
     await action(url, undefined);
 }
 
 
 async function fight() {
-    const url = 'https://api.artifactsmmo.com/my/ethanol/action/fight';
+    const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/fight`;
     return action(url, JSON.stringify({ participants: [CHARACTER_NAME] }));
 }
 
 
 async function gather(){
-    const url = 'https://api.artifactsmmo.com/my/ethanol/action/gathering';
+    const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/gathering`;
     const data = await action(url);
 }
 
@@ -561,7 +561,7 @@ async function check_PlayerTiles(player){
 
 
 async function check_IfTaskTaken() {
-    const url = 'https://api.artifactsmmo.com/my/ethanol/action/task/complete';
+    const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/task/complete`;
     const data = await get_Characters();
 
 }
@@ -572,7 +572,7 @@ async function check_IfTaskComplete() {
 
 }
 async function accept_NewTask() {
-    const url = 'https://api.artifactsmmo.com/my/ethanol/action/task/new';
+    const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/task/new`;
 
 
 
@@ -587,7 +587,7 @@ async function observe() {
     }
 
     const tile = await check_PlayerTiles(character);
-    const monster = tile.type === "monster" && tile.code
+    const monster = tile.type === `monster` && tile.code
         ? await find_Monster(tile.code)
         : null;
     const skillPlan = await chooseSkillPlan(character);
@@ -608,34 +608,34 @@ function scoreAction(actionToScore, state) {
     const healthRatio = character.hp / character.max_hp;
 
     if (healthRatio < 0.5) {
-        return actionToScore === "rest" ? 10000 : -10000;
+        return actionToScore === `rest` ? 10000 : -10000;
     }
     if (isInventoryFull(character)) {
-        return actionToScore === "bank" ? 10000 : -10000;
+        return actionToScore === `bank` ? 10000 : -10000;
     }
-    if (actionToScore === "equipment") {
-        return skillPlan && ["equip", "craftEquipment", "craftMaterial", "gatherEquipmentMaterial"].includes(skillPlan.action)
+    if (actionToScore === `equipment`) {
+        return skillPlan && [`equip`, `craftEquipment`, `craftMaterial`, `gatherEquipmentMaterial`].includes(skillPlan.action)
             ? 2000
             : -10000;
     }
-    if (actionToScore === "craft") {
-        return skillPlan?.action === "craft" ? 1000 : -10000;
+    if (actionToScore === `craft`) {
+        return skillPlan?.action === `craft` ? 1000 : -10000;
     }
-    if (actionToScore === "skill") {
-        return skillPlan?.action === "gather" ? 90 : -10000;
+    if (actionToScore === `skill`) {
+        return skillPlan?.action === `gather` ? 90 : -10000;
     }
-    if (actionToScore === "fight") {
+    if (actionToScore === `fight`) {
         return monster && monster.level <= character.level + 2 ? 100 : -10000;
     }
-    if (actionToScore === "gather") {
-        return skillPlan && tile.type === "resource" && tile.code === skillPlan.resourceCode ? 100 : -10000;
+    if (actionToScore === `gather`) {
+        return skillPlan && tile.type === `resource` && tile.code === skillPlan.resourceCode ? 100 : -10000;
     }
-    return actionToScore === "rest" && healthRatio < 0.8 ? 30 : -20;
+    return actionToScore === `rest` && healthRatio < 0.8 ? 30 : -20;
 }
 
 
 function chooseAction(state) {
-    return ["rest", "equipment", "craft", "fight", "gather", "skill", "bank"]
+    return [`rest`, `equipment`, `craft`, `fight`, `gather`, `skill`, `bank`]
         .map(actionToScore => ({
             action: actionToScore,
             score: scoreAction(actionToScore, state)
@@ -645,46 +645,46 @@ function chooseAction(state) {
 
 
 async function execute(actionToExecute, state) {
-    if (actionToExecute === "rest") return rest();
-    if (actionToExecute === "equipment") {
-        if (state.skillPlan.action === "equip") {
+    if (actionToExecute === `rest`) return rest();
+    if (actionToExecute === `equipment`) {
+        if (state.skillPlan.action === `equip`) {
             return equip(state.skillPlan);
         }
-        if (["craftEquipment", "craftMaterial"].includes(state.skillPlan.action)) {
+        if ([`craftEquipment`, `craftMaterial`].includes(state.skillPlan.action)) {
             if (state.character.map_id !== state.skillPlan.workshopMapId) {
                 return moveToWorkshop(state.skillPlan);
             }
             return craft(state.skillPlan);
         }
         if (state.character.map_id === state.skillPlan.mapId &&
-            state.tile.type === "resource" && state.tile.code === state.skillPlan.resourceCode) {
+            state.tile.type === `resource` && state.tile.code === state.skillPlan.resourceCode) {
             return gather();
         }
         return moveToResource(state.skillPlan);
     }
-    if (actionToExecute === "craft") {
+    if (actionToExecute === `craft`) {
         if (state.character.map_id !== state.skillPlan.workshopMapId) {
             return moveToWorkshop(state.skillPlan);
         }
         return craft(state.skillPlan);
     }
-    if (actionToExecute === "fight") return fight();
-    if (actionToExecute === "gather") return gather();
-    if (actionToExecute === "skill") {
+    if (actionToExecute === `fight`) return fight();
+    if (actionToExecute === `gather`) return gather();
+    if (actionToExecute === `skill`) {
         if (state.character.map_id === state.skillPlan.mapId &&
-            state.tile.type === "resource" && state.tile.code === state.skillPlan.resourceCode) {
+            state.tile.type === `resource` && state.tile.code === state.skillPlan.resourceCode) {
             return gather();
         }
         return moveToResource(state.skillPlan);
     }
-    if (actionToExecute === "bank") return depositInventory(state.character);
+    if (actionToExecute === `bank`) return depositInventory(state.character);
     throw new Error(`Unsupported action: ${actionToExecute}`);
 }
 
 
 async function get_GeBuyOrders(){
-    const url = 'https://api.artifactsmmo.com/grandexchange/orders?type=buy';
-    const options = {method: 'GET', headers: {Accept: 'application/json'}};
+    const url = `https://api.artifactsmmo.com/grandexchange/orders?type=buy`;
+    const options = {method: `GET`, headers: {Accept: `application/json`}};
 
     try {
     const response = await fetch(url, options);
