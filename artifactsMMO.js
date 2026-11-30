@@ -559,18 +559,20 @@ async function check_PlayerTiles(player){
     return tileContent.find(tile => tile.x === player.x && tile.y === player.y) ?? {};
 }
 
-
+// To do
 async function check_IfTaskTaken() {
     const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/task/complete`;
     const data = await get_Characters();
 
 }
 
-
+// To do
 async function check_IfTaskComplete() {
 
 
 }
+
+// To do
 async function accept_NewTask() {
     const url = `https://api.artifactsmmo.com/my/${CHARACTER_NAME}/action/task/new`;
 
